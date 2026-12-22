@@ -1,0 +1,77 @@
+{
+  "incident_id": "INC-2026-042",
+  "title": "Checkout API 503 Outage from Primary Postgres Connection Exhaustion",
+  "organization": "Acme Infrastructure",
+  "severity": "SEV1",
+  "status": "Resolved",
+  "commander": "oncall-sre-primary",
+  "ops_lead": "db-infra-oncall",
+  "comms_lead": "eng-comms-lead",
+  "error_budget_burn": "14.2% of 30-day 99.95% checkout SLO budget",
+  "started_at": "2026-12-20T14:05:00Z",
+  "detected_at": "2026-12-20T14:07:30Z",
+  "mitigated_at": "2026-12-20T14:28:00Z",
+  "resolved_at": "2026-12-20T14:42:00Z",
+  "affected_services": ["checkout-api", "pg-primary-01.prod.internal", "pgbouncer-us-east"],
+  "public_services": ["Checkout API", "Order Processing"],
+  "summary": "Checkout API experienced elevated HTTP 503 responses for 23 minutes after a migration added an unindexed foreign-key lookup on the orders table, exhausting the PostgreSQL connection pool.",
+  "external_summary": "Between 14:05 UTC and 14:28 UTC on December 20, 2026, customers experienced intermittent errors completing checkout requests. Service was fully restored after rolling back the affected database query path and expanding connection capacity.",
+  "customer_impact": "Approximately 18.4% of checkout requests returned HTTP 503 errors during the 23-minute impact window. No customer orders were lost or double-charged; clients that retried after 14:28 UTC succeeded.",
+  "detection": "Multi-window SLO burn-rate alert fired in PagerDuty 2.5 minutes after impact start when checkout-api 5xx crossed 5%. No automated pre-deploy query-plan gate caught the sequential scan before rollout.",
+  "trigger": "Deployment v2.19.4 introduced a synchronous lookup on orders(customer_org_id, status) without a supporting composite index, causing sequential scans on 42M rows.",
+  "root_cause": "Sequential scans on pg-primary-01.prod.internal (10.42.8.15) held transactions open for >8s, exhausting all 400 PgBouncer connections and cascading into checkout-api 503s.",
+  "external_root_cause": "A recent application release introduced an unindexed database query under high traffic, which saturated database connection pools and caused checkout requests to time out.",
+  "resolution": "Rolled back checkout-api from v2.19.4 to v2.19.3 via Helm at 14:18 UTC; PgBouncer pool saturation cleared by 14:28 UTC and SLOs remained green through a 14-minute soak window.",
+  "external_resolution": "We rolled back the affected application release, restoring normal checkout response times and error rates by 14:28 UTC.",
+  "technical_details": "EXPLAIN (ANALYZE, BUFFERS) confirmed Seq Scan on orders (actual time=8412ms, shared read=184220). Traceback (most recent call last):\n  File \"/app/checkout/repo.py\", line 88, in fetch_open_orders\n    raise PoolTimeoutError(\"10.42.8.15:5432 exhausted\")",
+  "contributing_factors": [
+    "CI migration check did not enforce EXPLAIN verification on queries touching >1M-row tables.",
+    "checkout-api lacked a strict statement_timeout on read paths, allowing slow queries to pin connections.",
+    "Retry backoff was too aggressive (100ms fixed), amplifying queue depth during saturation."
+  ],
+  "what_went_well": [
+    "SLO burn-rate alert paged on-call within 2.5 minutes of impact start.",
+    "Parallel triage scouts isolated the sequential scan and pool saturation in under 6 minutes.",
+    "Rollback of v2.19.4 immediately restored error rates to baseline."
+  ],
+  "what_went_wrong": [
+    "Query plan regression was not caught in staging because staging had only 50k rows in orders.",
+    "Missing statement_timeout allowed a single query pattern to starve unrelated endpoints."
+  ],
+  "where_we_got_lucky": [
+    "Traffic was 35% below peak holiday volume; at peak load, connection starvation would have hit payment webhooks as well.",
+    "The offending release had not yet rolled out to eu-central-1, limiting blast radius to us-east-1."
+  ],
+  "action_items": [
+    {
+      "type": "Prevent",
+      "priority": "P0",
+      "action": "Create composite index CONCURRENTLY on orders(customer_org_id, status) INCLUDE (updated_at)",
+      "owner": "db-infra",
+      "ticket": "INFRA-1402",
+      "due_date": "2026-12-22",
+      "verification": "EXPLAIN (ANALYZE, BUFFERS) shows Index Only Scan <5ms on production-scale clone",
+      "external_visible": true
+    },
+    {
+      "type": "Mitigate",
+      "priority": "P0",
+      "action": "Enforce 2s statement_timeout on checkout-api read pool and jittered exponential backoff",
+      "owner": "checkout-team",
+      "ticket": "INFRA-1403",
+      "due_date": "2026-12-23",
+      "verification": "Load test confirms slow query aborts cleanly without exhausting PgBouncer pool",
+      "external_visible": true
+    },
+    {
+      "type": "Detect",
+      "priority": "P1",
+      "action": "Add automated EXPLAIN regression gate in CI against anonymized prod-scale statistics",
+      "owner": "platform-eng",
+      "ticket": "INFRA-1404",
+      "due_date": "2026-12-30",
+      "verification": "CI fails PR when any new query triggers Seq Scan on >1M-row table",
+      "external_visible": true
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-2020/schema",
+  "title": "jstack Custom Incident Response & Google SRE Postmortem/RCA Format",
+  "type": "object",
+  "required": ["name", "audience", "sections"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Unique format identifier (kebab-case)."
+    },
+    "audience": {
+      "type": "string",
+      "enum": ["internal", "external", "both"],
+      "description": "Target audience for this format."
+    },
+    "organization": {
+      "type": "string",
+      "description": "Optional organization or team name shown in report header/metadata."
+    },
+    "title_template": {
+      "type": "string",
+      "description": "Title format string using fields like {incident_id}, {title}, {severity}."
+    },
+    "severities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "label", "update_cadence_minutes"],
+        "properties": {
+          "code": { "type": "string" },
+          "label": { "type": "string" },
+          "update_cadence_minutes": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "Ordered list of Google SRE Postmortem / RCA sections to render.",
+      "items": {
+        "type": "object",
+        "required": ["id", "heading"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "executive_summary",
+              "metadata",
+              "metrics_summary",
+              "customer_impact",
+              "detection",
+              "root_cause",
+              "contributing_factors",
+              "resolution",
+              "timeline",
+              "telemetry_breakdown",
+              "what_went_well",
+              "what_went_wrong",
+              "where_we_got_lucky",
+              "action_items",
+              "prevention_commitments",
+              "custom_notes"
+            ]
+          },
+          "heading": { "type": "string" },
+          "include_for": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["internal", "external"] }
+          }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "description": "Automatic sanitization rules applied when rendering external/client reports.",
+      "properties": {
+        "strip_internal_ips": { "type": "boolean", "default": true },
+        "strip_internal_hostnames": { "type": "boolean", "default": true },
+        "strip_stack_traces": { "type": "boolean", "default": true },
+        "custom_patterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Additional regex patterns to redact in external reports."
+        }
+      }
+    },
+    "pdf": {
+      "type": "object",
+      "properties": {
+        "style": { "type": "string", "enum": ["google-sre", "markdown"], "default": "google-sre" },
+        "accent_color": { "type": "string", "default": "#1a73e8" },
+        "page_size": { "type": "string", "enum": ["letter", "a4"], "default": "letter" },
+        "margin_pt": { "type": "number", "default": 54.0 },
+        "font_size": { "type": "number", "default": 10.5 }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jstack",
+  "version": "0.1.0",
+  "description": "pstack, built for heavy infrastructure work. Rigorous agent playbooks, sub-agent orchestration, incident triage & response, internal/client RCA reports (with pdf_oxide + polars), database design, and infrastructure engineering.",
+  "author": {
+    "name": "jack2000-dev"
+  },
+  "homepage": "https://github.com/jack2000-dev/jstack",
+  "repository": "https://github.com/jack2000-dev/jstack",
+  "license": "MIT",
+  "keywords": [
+    "jstack",
+    "tometo-mode",
+    "infrastructure",
+    "sre",
+    "incident-response",
+    "incident-triage",
+    "rca",
+    "database-design",
+    "playbooks",
+    "subagents",
+    "pdf_oxide",
+    "polars"
+  ]
+}
