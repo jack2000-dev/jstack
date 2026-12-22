@@ -1,3 +1,3 @@
-"""jstack-report: High-efficiency incident & RCA report engine powered by polars and pdf_oxide."""
+"""jstack-report: short Markdown or incident JSON in, client-ready PDF out."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

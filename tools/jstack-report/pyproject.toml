@@ -4,16 +4,19 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jstack-report"
-version = "0.1.0"
-description = "High-efficiency incident & RCA report generator powered by polars and pdf_oxide."
+version = "0.2.0"
+description = "Turns short Markdown or incident JSON into a clean PDF report with charts and diagrams, and refuses to build a client report that leaks internal details."
 requires-python = ">=3.11"
 dependencies = [
+    "markdown-it-py>=3.0.0",
     "polars>=1.0.0",
-    "pdf-oxide>=0.3.0",
+    "pyyaml>=6.0",
+    "typst>=0.14.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "pypdf>=5.0.0",
     "pytest>=8.0.0",
 ]
 

@@ -25,6 +25,6 @@ Do not start maintenance until all four pass:
 
 ## 3. Covered Maintenance Domains
 
-- **Certificate & Secret Rotation:** Dual-key / overlapping validity windows (add new -> deploy readers -> switch writers -> revoke old).
+- **Certificate & Secret Rotation:** Dual-key / overlapping validity windows (add new -> deploy readers -> switch writers -> revoke old). Follow [`references/secrets.md`](references/secrets.md) for storage, delivery, rotation, and leaked secrets.
 - **Backup & DR Drills:** Periodically restore into an isolated environment and verify row counts/checksums/app boot — a backup never restored is untested.
 - **Capacity & Cost Hygiene:** Right-size over-provisioned nodes/RDS instances, prune orphaned volumes/snapshots/load balancers, tune autoscaling bounds.

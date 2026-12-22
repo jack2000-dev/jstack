@@ -2,24 +2,36 @@
   "name": "acme-executive-client-rca",
   "audience": "external",
   "organization": "Acme Infrastructure",
-  "title_template": "Acme Customer Incident Report — {title} ({incident_id})",
+  "title_template": "{title}",
   "sections": [
-    { "id": "executive_summary", "heading": "Summary" },
-    { "id": "metrics_summary", "heading": "Service Impact Metrics" },
-    { "id": "customer_impact", "heading": "Customer Impact" },
-    { "id": "root_cause", "heading": "What Happened" },
-    { "id": "timeline", "heading": "Timeline (UTC)" },
-    { "id": "prevention_commitments", "heading": "Actions to Prevent Recurrence" }
+    {
+      "id": "metrics_summary",
+      "heading": "Service impact"
+    },
+    {
+      "id": "customer_impact",
+      "heading": "Customer impact"
+    },
+    {
+      "id": "root_cause",
+      "heading": "What happened"
+    },
+    {
+      "id": "timeline",
+      "heading": "Timeline (UTC)"
+    },
+    {
+      "id": "prevention_commitments",
+      "heading": "Actions to prevent recurrence"
+    }
   ],
   "redaction": {
-    "strip_internal_ips": true,
-    "strip_internal_hostnames": true,
-    "strip_stack_traces": true,
-    "custom_patterns": ["PD-\\d+"]
+    "custom_patterns": [
+      "PD-\\d+"
+    ]
   },
   "pdf": {
     "page_size": "letter",
-    "margin_pt": 54.0,
-    "font_size": 10.5
+    "accent_color": "#0f766e"
   }
 }

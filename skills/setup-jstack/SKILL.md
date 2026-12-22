@@ -1,6 +1,7 @@
 ---
 name: setup-jstack
 description: Configure which models or reasoning tiers jstack uses per role. Detects available models in your current agent harness and writes a vendor-agnostic settings file (~/.agents/jstack-models.md, or ~/.claude/rules/jstack-models.md in Claude Code) that overrides skill defaults. Use for /setup-jstack, "configure jstack models", or "jstack budget".
+disable-model-invocation: true
 ---
 
 # Setup jstack

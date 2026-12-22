@@ -14,6 +14,7 @@ import polars as pl
 class IncidentKPIs:
     """UTC duration metrics computed from incident timestamps."""
 
+    impact_min: float | None = None
     total_duration_min: float | None = None
     ttd_min: float | None = None
     ttm_min: float | None = None
@@ -84,12 +85,13 @@ def _diff_minutes(start: datetime | None, end: datetime | None) -> float | None:
 
 
 def compute_kpis(incident: dict[str, Any]) -> IncidentKPIs:
-    """Compute TTD, TTM, TTR, and total impact duration in minutes."""
+    """Compute impact (start to mitigation), total duration (start to resolution), TTD, TTM, and TTR."""
     started = _parse_utc(incident.get("started_at"))
     detected = _parse_utc(incident.get("detected_at"))
     mitigated = _parse_utc(incident.get("mitigated_at"))
     resolved = _parse_utc(incident.get("resolved_at"))
     return IncidentKPIs(
+        impact_min=_diff_minutes(started, mitigated),
         total_duration_min=_diff_minutes(started, resolved or mitigated),
         ttd_min=_diff_minutes(started, detected),
         ttm_min=_diff_minutes(detected or started, mitigated),
@@ -139,11 +141,30 @@ def load_timeline(path: Path, incident_started_at: str | None = None) -> list[Ti
                 category=str(row.get("category") or "event"),
                 summary=str(row["summary"]),
                 evidence=str(row.get("evidence") or ""),
-                audience=str(row.get("audience") or "both").lower(),
+                # Unmarked rows stay internal: a client must only see what someone chose to show.
+                audience=str(row.get("audience") or "internal").lower(),
                 delta_from_start_min=delta,
             )
         )
     return events
+
+
+def error_rate_series(path: Path, service: str) -> tuple[list[str], list[float]]:
+    """Error rate (%) over time for one service, ready to chart."""
+    df = _read_table(path)
+    needed = {"timestamp", "requests", "errors"}
+    if not needed <= set(df.columns):
+        return [], []
+    if "service" in df.columns:
+        df = df.filter(pl.col("service") == service)
+    df = (
+        df.group_by("timestamp")
+        .agg(pl.col("requests").sum(), pl.col("errors").sum())
+        .filter(pl.col("requests") > 0)
+        .sort("timestamp")
+    )
+    rates = (df["errors"] / df["requests"] * 100).round(2).to_list()
+    return [str(t) for t in df["timestamp"].to_list()], rates
 
 
 def analyze_telemetry(path: Path) -> TelemetrySummary:

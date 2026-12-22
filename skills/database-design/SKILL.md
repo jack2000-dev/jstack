@@ -14,6 +14,7 @@ Load the reference file for the target engine before writing DDL or migration pl
 - **PostgreSQL:** [`references/postgres.md`](references/postgres.md)
 - **MySQL / MariaDB (InnoDB):** [`references/mysql.md`](references/mysql.md)
 - **Microsoft SQL Server:** [`references/sqlserver.md`](references/sqlserver.md)
+- For any engine, check version-specific syntax, limits, and online-DDL support in its official documentation, and link the page. For a live problem, use `/database-troubleshoot`.
 - **Other Engines (SQLite, ClickHouse, DynamoDB, Redis):** [`references/other-engines.md`](references/other-engines.md)
 
 ## Workflow

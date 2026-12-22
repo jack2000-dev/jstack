@@ -1,8 +1,8 @@
 timestamp,actor,category,summary,evidence,audience
 2026-12-20T14:04:00Z,ci-cd,deploy,Deployed checkout-api v2.19.4 to us-east-1,commit 9a8b7c6,internal
-2026-12-20T14:05:00Z,monitoring,impact,Checkout API error rate crossed 5% threshold,5xx=6.2% p99=3200ms,both
-2026-12-20T14:07:30Z,pagerduty,alert,SEV1 alert fired and acknowledged by on-call,PD-99412,both
+2026-12-20T14:05:00Z,monitoring,impact,Checkout errors rose above 5%,5xx=6.2% p99=3200ms,both
+2026-12-20T14:07:30Z,pagerduty,alert,Our monitoring raised an alert and the on-call engineer responded,PD-99412,both
 2026-12-20T14:13:00Z,db-scout,diagnosis,Identified Seq Scan on orders saturating pg-primary-01.prod.internal (10.42.8.15),pg_stat_activity 400/400 active,internal
-2026-12-20T14:18:00Z,commander,mitigation,Initiated rollback of checkout-api from v2.19.4 to v2.19.3,helm rollback checkout-api 41,both
-2026-12-20T14:28:00Z,monitoring,mitigated,Checkout API error rate returned below 0.1% and pool utilization dropped to 22%,5xx=0.04% p99=115ms,both
-2026-12-20T14:42:00Z,commander,resolved,Soak window passed cleanly; incident declared resolved,14m green soak,both
+2026-12-20T14:18:00Z,commander,mitigation,We began rolling back the new release,helm rollback checkout-api 41,both
+2026-12-20T14:28:00Z,monitoring,mitigated,Checkout returned to normal,5xx=0.04% p99=115ms,both
+2026-12-20T14:42:00Z,commander,resolved,Incident closed after 14 minutes of stable service,14m green soak,both

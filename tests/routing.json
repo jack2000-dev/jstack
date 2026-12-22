@@ -1,0 +1,189 @@
+{
+ "about": "Requests as a user would type them, and where tometo-mode should send them. `none` means it should not start. Add a case each time it picks wrong.",
+ "cases": [
+  {
+   "prompt": "checkout is throwing 502s for everyone since 10 minutes ago, help",
+   "route": [
+    "incident-triage"
+   ],
+   "max_agents": 0
+  },
+  {
+   "prompt": "prod is down. i only have the azure portal open and no ssh. tell me what to click",
+   "route": [
+    "incident-triage"
+   ],
+   "max_agents": 0
+  },
+  {
+   "prompt": "customers say the app is really slow right now and the postgres box is at 100% cpu",
+   "route": [
+    "incident-triage",
+    "database-troubleshoot"
+   ],
+   "max_agents": 0
+  },
+  {
+   "prompt": "sql server job that took 5 minutes now takes 2 hours, started this week. nobody is complaining yet",
+   "route": [
+    "database-troubleshoot"
+   ]
+  },
+  {
+   "prompt": "we keep getting deadlocks in mysql a few times a day",
+   "route": [
+    "database-troubleshoot"
+   ]
+  },
+  {
+   "prompt": "one of the k8s nodes keeps going NotReady but pods reschedule fine",
+   "route": [
+    "infra-troubleshoot"
+   ]
+  },
+  {
+   "prompt": "vpn users can't resolve internal names but the office can",
+   "route": [
+    "infra-troubleshoot"
+   ]
+  },
+  {
+   "prompt": "write up last night's outage for the client as a pdf",
+   "route": [
+    "rca-report"
+   ]
+  },
+  {
+   "prompt": "make a nice pdf for Northwind summarizing the database migration we finished",
+   "route": [
+    "client-report"
+   ]
+  },
+  {
+   "prompt": "client wants a monthly summary of uptime and what we did",
+   "route": [
+    "client-report"
+   ]
+  },
+  {
+   "prompt": "should we use airflow or dagster or just cron for this?",
+   "route": [
+    "tech-selection"
+   ]
+  },
+  {
+   "prompt": "we want near real time analytics on orders, team of 3, small budget. what stack do you suggest?",
+   "route": [
+    "tech-selection"
+   ]
+  },
+  {
+   "prompt": "load the shopify orders into our warehouse every night",
+   "route": [
+    "data-pipeline"
+   ]
+  },
+  {
+   "prompt": "the revenue table has duplicate rows since tuesday, dashboards are wrong",
+   "route": [
+    "data-pipeline"
+   ]
+  },
+  {
+   "prompt": "reload two years of history with the new tax logic",
+   "route": [
+    "data-pipeline"
+   ]
+  },
+  {
+   "prompt": "add a tenant_id column to a 300 million row table without downtime",
+   "route": [
+    "database-design"
+   ]
+  },
+  {
+   "prompt": "design a new vpc and multi-az setup for the new client",
+   "route": [
+    "infra-design"
+   ]
+  },
+  {
+   "prompt": "add a redis module to our terraform",
+   "route": [
+    "infra-develop"
+   ]
+  },
+  {
+   "prompt": "roll the new api image out to production carefully",
+   "route": [
+    "progressive-delivery"
+   ]
+  },
+  {
+   "prompt": "upgrade our eks cluster from 1.31 to 1.33",
+   "route": [
+    "infra-maintain"
+   ]
+  },
+  {
+   "prompt": "rotate the database password for all services",
+   "route": [
+    "infra-maintain"
+   ]
+  },
+  {
+   "prompt": "aws bill jumped 40 percent, where is it coming from and what can we cut",
+   "route": [
+    "cost"
+   ]
+  },
+  {
+   "prompt": "we get 200 alerts a night and ignore all of them",
+   "route": [
+    "slo"
+   ]
+  },
+  {
+   "prompt": "document the steps for failing over the database so the night shift can do it",
+   "route": [
+    "runbook"
+   ]
+  },
+  {
+   "prompt": "we are about to expose this admin api to the internet, is that safe?",
+   "route": [
+    "threat-model"
+   ]
+  },
+  {
+   "prompt": "how does our backup script decide what to delete?",
+   "route": [
+    "investigation"
+   ]
+  },
+  {
+   "prompt": "what is the capital of france?",
+   "route": [
+    "none"
+   ]
+  },
+  {
+   "prompt": "rename this variable in my react component",
+   "route": [
+    "none"
+   ]
+  },
+  {
+   "prompt": "explain what a b-tree is",
+   "route": [
+    "none"
+   ]
+  },
+  {
+   "prompt": "write a birthday message for my colleague",
+   "route": [
+    "none"
+   ]
+  }
+ ]
+}

@@ -23,10 +23,12 @@ Binary-search infrastructure failures from evidence — never guess across layer
 
 Always start read-only (**principle-blast-radius-first**):
 
+- **First look:** the read-only snapshot scripts in `../incident-triage/scripts/` cover a Linux host or a Kubernetes namespace in one run.
 - **Linux / Host / Container:** `uptime`, `dmesg -T | tail`, `journalctl -u <svc> --since "1h ago"`, `free -h`, `df -h`, `df -i` (inodes!), `vmstat 1 5`, `iostat -xz 1 3`, `ss -s`, `ulimit -n`.
 - **Network / DNS / TLS:** `dig +trace <host>`, `curl -svI --connect-timeout 5 <url>`, `openssl s_client -connect <host>:443 -servername <host>`, `ss -tinp`, `ip route`, `mtr -rwzbc 20 <host>`.
+  For a timeout, disconnect, DNS failure, or packet loss, follow [`references/connectivity.md`](references/connectivity.md) to isolate one fault domain.
 - **Kubernetes:** `kubectl get events --sort-by=.lastTimestamp`, `kubectl describe pod <pod>`, `kubectl logs <pod> --previous`, `kubectl top nodes/pods`, `kubectl get pdb,hpa,netpol`.
-- **Databases:** active queries & lock trees (`pg_stat_activity`/`pg_locks`, `SHOW PROCESSLIST`/`SHOW ENGINE INNODB STATUS`, `sys.dm_exec_requests`), replication lag, buffer hit ratio, slow query log.
+- **Databases:** use `/database-troubleshoot`.
 
 ## 3. Output Standard
 

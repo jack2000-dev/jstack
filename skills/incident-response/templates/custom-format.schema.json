@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-2020/schema",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "jstack Custom Incident Response & Google SRE Postmortem/RCA Format",
   "type": "object",
   "required": ["name", "audience", "sections"],
@@ -71,26 +71,20 @@
     },
     "redaction": {
       "type": "object",
-      "description": "Automatic sanitization rules applied when rendering external/client reports.",
       "properties": {
-        "strip_internal_ips": { "type": "boolean", "default": true },
-        "strip_internal_hostnames": { "type": "boolean", "default": true },
-        "strip_stack_traces": { "type": "boolean", "default": true },
         "custom_patterns": {
           "type": "array",
           "items": { "type": "string" },
-          "description": "Additional regex patterns to redact in external reports."
+          "description": "Extra regex patterns that stop a client report from being built. Secrets, addresses, host names, and ticket IDs are always blocked."
         }
       }
     },
     "pdf": {
       "type": "object",
       "properties": {
-        "style": { "type": "string", "enum": ["google-sre", "markdown"], "default": "google-sre" },
-        "accent_color": { "type": "string", "default": "#1a73e8" },
-        "page_size": { "type": "string", "enum": ["letter", "a4"], "default": "letter" },
-        "margin_pt": { "type": "number", "default": 54.0 },
-        "font_size": { "type": "number", "default": 10.5 }
+        "accent_color": { "type": "string", "default": "#1f5fae" },
+        "page_size": { "type": "string", "enum": ["letter", "a4"], "default": "a4" },
+        "logo": { "type": "string", "description": "Path to a png, jpg, or svg, relative to this file." }
       }
     }
   }

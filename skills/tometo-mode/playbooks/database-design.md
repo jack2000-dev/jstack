@@ -3,7 +3,7 @@
 **Design schemas, indexes, query paths, and zero-downtime migrations from real access patterns and engine internals—never generic ORM defaults.** Supports PostgreSQL, MySQL/InnoDB, SQL Server, and other engines (SQLite, ClickHouse, DynamoDB, Redis) via `/database-design`.
 
 **Dispatch plan:**
-- **Sub-agents:** 1–3 `tometo-agent` workers:
+- **Sub-agents:** None for one table or index. Otherwise up to 3 `tometo-agent` workers:
   1. **Schema & Workload Analyst** — models entities, access patterns, cardinality, growth projections, indexing, and engine-specific DDL.
   2. **Adversarial Migration & Performance Reviewer** (add 2–3 via `interrogate` or `arena` for high-traffic tables, sharding/partitioning, or production migrations) — checks lock acquisition, table rewrites, replication lag, and rollback safety.
 - **Where:** Local/staging database instance for `EXPLAIN` / migration dry-runs; schema/migration files in an isolated worktree.

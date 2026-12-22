@@ -15,7 +15,7 @@ Keep responsibilities cleanly separated so no single actor drops mitigation or c
 | Role | Ownership | Agent Mapping in `/tometo-mode` |
 |---|---|---|
 | **Incident Commander (IC)** | Owns overall state, severity, mitigation decisions, delegation, and handoffs. Does *not* get sucked into deep log tailing. | Main `/tometo-mode` thread |
-| **Operations Lead (OL)** | Executes read-only diagnostics and (once approved) mitigation actions; reports concise findings to IC. | 2–4 parallel read-only `tometo-agent` triage scouts |
+| **Operations Lead (OL)** | Executes read-only diagnostics and (once approved) mitigation actions; reports concise findings to IC. | 0–4 read-only triage scouts, per `/incident-triage` |
 | **Communications Lead (CL)** | Drafts internal stakeholder updates and sanitized external/client status updates on cadence. | Dedicated comms sub-agent (SEV1/SEV2) |
 | **Planning / Scribe** | Maintains the live UTC Incident Doc (`incident.json`, `timeline.csv`), tracks open hypotheses, and prepares clean shift handoffs & RCA input. | Dedicated scribe sub-agent or IC |
 
@@ -37,17 +37,17 @@ When the user asks to design or customize an incident response format, capture:
 2. **Severity levels & comms cadence** (e.g., `SEV1–SEV4`, `P0–P3`, update intervals)
 3. **Required metadata & Google SRE fields** (`incident_id`, `commander`, `ops_lead`, `comms_lead`, `error_budget_burn`, `affected_tenants`, `ticket_url`)
 4. **Ordered sections** (e.g., `executive_summary`, `metadata`, `metrics_summary`, `customer_impact`, `detection`, `root_cause`, `contributing_factors`, `resolution`, `telemetry_breakdown`, `timeline`, `what_went_well`, `what_went_wrong`, `where_we_got_lucky`, `action_items`, `prevention_commitments`)
-5. **Redaction rules for external/client output** (strip private IPs, internal hostnames, stack traces, internal ticket IDs, individual names)
-6. **PDF styling options** (`page_size`, `accent_color`, `style: "google-sre" | "minimal"`)
+5. **Extra patterns to block** in client output (`redaction.custom_patterns`). Secrets, addresses, host names, and ticket IDs are always blocked
+6. **PDF options** (`page_size`, `accent_color`, `logo`)
 
 Save the custom format as `.jstack/incident-formats/<name>.json` so both `/incident-response` and `tools/jstack-report` pick it up automatically.
 
 ## 3. Live Incident Workspace (Single Source of Truth)
 
 Maintain `.jstack/incidents/<incident-id>/` as the Google SRE Incident Doc workspace:
-- `incident.json` — IC/OL/CL metadata, severity, SLO/error budget burn, UTC milestones (`started_at`, `detected_at`, `mitigated_at`, `resolved_at`), detection, resolution, trigger, root cause, lessons (`what_went_well`, `what_went_wrong`, `where_we_got_lucky`), typed action items (`Prevent` / `Mitigate` / `Detect`)
-- `timeline.csv` or `timeline.json` — append-only UTC event log (`timestamp`, `actor`, `category`, `summary`, `evidence`, `audience`)
-- `telemetry.csv` or `telemetry.parquet` — exported metrics for `polars` aggregation
+- `incident.json` — IC/OL/CL metadata, severity, SLO/error budget burn, UTC milestones (`started_at`, `detected_at`, `mitigated_at`, `resolved_at`), detection, resolution, trigger, root cause, lessons (`what_went_well`, `what_went_wrong`, `where_we_got_lucky`), typed action items (`Prevent` / `Mitigate` / `Detect`), and the separate `external_*` client fields. Start from `../rca-report/templates/incident.json`
+- `timeline.csv` or `timeline.json` — append-only UTC event log (`timestamp`, `actor`, `category`, `summary`, `evidence`, `audience`). A row is internal unless `audience` says `both` or `external`
+- `telemetry.csv` or `telemetry.parquet` — exported metrics (`timestamp`, `service`, `requests`, `errors`, `latency_ms`)
 - `updates/` — timestamped internal and external comms drafts
 - `reports/` — generated Internal/External Postmortem & RCA artifacts (Markdown + styled PDF)
 
@@ -55,10 +55,10 @@ Maintain `.jstack/incidents/<incident-id>/` as the Google SRE Incident Doc works
 
 1. **Mitigate first, root-cause second.** Restore SLOs before deep-diving internals.
 2. **UTC everywhere.** Every timestamp uses ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`).
-3. **Explicit handoff protocol.** When handing off IC/OL, summarize: current status, confirmed facts, active hypotheses, mitigation in flight, and next update time.
+3. **Explicit handoff protocol.** When handing off IC/OL, summarize: current status, confirmed facts, active hypotheses, mitigation in flight, and next update time. Use `templates/on-call-handoff.md` for a shift change or a mid-incident handoff.
 4. **Human gate on external comms.** Always draft external/client updates into `updates/` and wait for explicit human approval before publishing.
 5. **Clean prose.** Apply `/unslop` and `/technical-writing` to every update.
 
 ## 5. Handoff to Blameless Postmortem / RCA
 
-Once `mitigated_at` and `resolved_at` are confirmed green after soak, pass `.jstack/incidents/<incident-id>/` to `/rca-report` (`tools/jstack-report`) to generate Google SRE Internal and/or External (Client) Postmortem reports in Markdown and/or styled PDF.
+Once `mitigated_at` and `resolved_at` are confirmed green after soak, pass `.jstack/incidents/<incident-id>/` to `/rca-report`.

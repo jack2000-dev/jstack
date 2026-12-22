@@ -2,6 +2,17 @@
 
 Swap in the real paths, skills, and done checks. Informal wording works.
 
+## Infrastructure and data
+
+- `orders database is timing out since 14:00 UTC, client is Northwind. find out why.`
+- `site is down. I only have pgAdmin and the AWS console, walk me through it step by step.`
+- `set up safe read-only access so you can triage <client>'s servers next time.`
+- `we need daily sales from <source> in a dashboard by 7am. which stack fits us, and what will it cost per month?`
+- `yesterday's load doubled some rows. stop the damage, fix it, and prove the numbers match the source.`
+- `our cloud bill went up 30% this month. find out why and rank what we can cut.`
+- `write the client a health check report from <folder>.`
+- `turn incident <id> into an RCA for the team and one for the client.`
+
 ## Understand
 
 - `/tometo-mode read <thread>. restate the underlying issue in your own words, in plain english.`
@@ -36,7 +47,6 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 - `/interrogate the whole branch, but skeptically. don't change anything yet. no nitpicks unless it's a real bug or regression.` Read the Dropped list too.
 - `/no-prose <dir or repo>` audits agent-facing markdown, encodes enforceable rules in code and lints, and prunes the rest by blinded ablation.
-- `/create-formal-verification-skill prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `/maintain-formal-verification-skill`.
 - `/swarm check every package under <dir> against its check script. one worker per package. one report.`
 - `/tometo-mode open the pr. small ordered commits, evidence in the description.`
 - `/tometo-mode babysit this pr. get it green.` For status only: `/tometo-mode check on pr <number>. anything outstanding?`

@@ -13,12 +13,13 @@
 1. **Confirm target environment and state backend.** Verify workspace/cluster/account context before touching anything (**principle-blast-radius-first**).
 2. **Implement idempotent IaC.** Follow **principle-make-operations-idempotent** and **principle-laziness-protocol**: pin module/provider/image versions, avoid hardcoded secrets, separate state by blast radius (network vs data vs compute).
 3. **Run static validation and policy checks.** Run the relevant toolchain checks:
-   - Terraform/OpenTofu: `fmt -check`, `validate`, `tflint`, `checkov`/`tfsec`/`trivy` (if installed).
+   - Terraform/OpenTofu: `fmt -check`, `validate`, `tflint`, `checkov`/`trivy` (if installed).
    - Kubernetes/Helm: `helm lint`, `helm template`, `kubectl diff --dry-run=server` (or `kubeconform`).
    - Containers: `hadolint` / multi-stage minimal image build test.
    - Ansible: `ansible-lint`, `--check --diff`.
-4. **Inspect the real plan/diff.** Run `terraform plan` / `kubectl diff` / `ansible-playbook --check --diff` and inspect every `create`, `update`, `replace`, and `destroy` line (**principle-prove-it-works**). Flag any stateful resource replacement or public exposure immediately.
+4. **Inspect the real plan/diff.** Run `terraform plan` / `kubectl diff` / `ansible-playbook --check --diff` and inspect every `create`, `update`, `replace`, and `destroy` line (**principle-prove-it-works**). Flag any stateful resource replacement or public exposure immediately. State the change in monthly cost, and stop for approval when it passes the limit in `references/cost.md`.
 5. **Document the rollback path.** Write exact rollback steps (previous chart revision, Terraform state/version revert, DNS/route shift) in the PR body (**principle-reversibility-and-rollback**).
-6. **Run `opening-a-pr`.** Include `Blast Radius`, `Rollback`, and `Verification` (sanitized plan/diff summary) in the PR.
+6. **Run `opening-a-pr`.** Include `Blast Radius`, `Rollback`, monthly cost change, and `Verification` (sanitized plan/diff summary) in the PR.
+7. **Hand off the release.** Once merged, take it to production with `playbooks/progressive-delivery.md`.
 
 **Reply:** files changed, validation/lint output, plan/diff summary (creates/updates/destroys), rollback path, and PR link.

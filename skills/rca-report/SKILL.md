@@ -1,67 +1,64 @@
 ---
 name: rca-report
-description: Generate Google SRE-style blameless, evidence-backed Postmortem & Root Cause Analysis (RCA) reports for internal engineering or external clients (or both) in Markdown and styled PDF using pdf_oxide and polars. Supports built-in Google SRE formats and user-designed custom formats. Use for /rca-report or post-incident analysis.
+description: Turn an incident into a blameless root cause analysis, as an internal postmortem, a client report, or both, in PDF or Markdown with charts and a timeline. Use for /rca-report, "write the RCA", "postmortem", or explaining an outage to a client. For reports that are not about an incident, use /client-report.
 disable-model-invocation: true
 ---
 
-# RCA & Blameless Postmortem Report (Google SRE Best Practice)
+# RCA report
 
-Produce rigorous, **blameless** Postmortem & Root Cause Analysis (RCA) reports following the **Google SRE Postmortem Culture** — backed by `polars`-crunched telemetry and compiled to clean Markdown or executive-styled PDF via `pdf_oxide`.
+Explain what happened, why it was possible, and what now stops it. Start once service is stable.
 
-## 1. Audience Selection (Internal Google SRE Postmortem vs External / Client Report)
+**Sub-agents:** 0 when the incident folder is complete. Otherwise 1 to rebuild the timeline from logs and changes. For SEV1 or a client report, add 1 reviewer who did not write it, to check each number and time against its source.
 
-Always confirm which audience(s) the user wants (`internal`, `external`, or `both`) and which output format(s) (`markdown`, `pdf`, or `both`):
+## 1. Collect the facts
 
-| Dimension | Internal Postmortem (`--audience internal`) | External / Client RCA (`--audience external`) |
-|---|---|---|
-| **Framework** | Google SRE Book / Workbook Blameless Postmortem | Google Cloud Incident Report style |
-| **Core Sections** | Metadata, Executive Summary, Impact & Error Budget Burn, Detection, Root Cause & Trigger, Contributing Factors, Resolution & Recovery, Polars Telemetry Breakdown, UTC Timeline, Lessons Learned (**What Went Well**, **What Went Wrong**, **Where We Got Lucky**), Typed Action Items (`Prevent` / `Mitigate` / `Detect`) | Incident Overview, Executive Summary, Impact Window & Recovery, Customer Impact, Root Cause, Key Milestones (UTC), Remediation & Prevention Commitments |
-| **Sanitization** | Full internal fidelity (no secrets/credentials) | **Strict redaction**: strips internal hostnames, private IPs, raw stack traces, internal ticket/page IDs, individual names |
-| **Action Items** | Categorized as **`Prevent`**, **`Mitigate`**, or **`Detect`** with Priority (`P0`–`P2`), Owner, Bug/Ticket, Due Date, and Verification Check | Customer-visible prevention commitments & target timeframes |
-| **Approval gate** | Peer-reviewed internally (blameless review) | **Always pause for explicit human sign-off before sending to clients** |
+Work in `.jstack/incidents/<id>/`. Fill the gaps from logs, metrics, deploy history, and chat:
 
-## 2. Modern Report Engine (`polars` + `pdf_oxide`)
+- `incident.json`: times in UTC, impact, cause, fix, actions. The field list is in the example, `tools/jstack-report/examples/incident.json` in the jstack repository.
+- `timeline.csv`: `timestamp,actor,category,summary,evidence,audience`. A row is internal unless `audience` says `both` or `external`.
+- `telemetry.csv`: `timestamp,service,requests,errors,latency_ms`, optional.
 
-Use the bundled CLI `jstack-report` instead of hand-calculating metrics or manually assembling PDFs (**principle-build-the-lever**, **principle-explain-the-number**).
+Let the tool compute durations. **Service affected** runs from the start until recovery. **Start to close** also includes the time you spent watching it.
 
-If `jstack-report` is not on PATH (for example after an `npx skills` install without cloning the repo), install it once with:
+## 2. Find the real cause
+
+- **Trigger:** what set it off. **Root cause:** what made that enough to break the service. **Contributing factors:** what made it worse or slower to fix.
+- Keep asking why until the answer is something you can change in a system. "Human error" is never the end. Ask what let one mistake through (**principle-fix-root-causes**).
+- Tie each step to evidence. Where the evidence ends, write "we do not know" and what would tell you.
+- Say why it was not caught before users noticed, and where you got lucky.
+
+## 3. Choose actions
+
+A few that will be done beat a long list. Each has a type (`Prevent`, `Mitigate`, or `Detect`), an owner, a date, and a check that proves it works. Prefer one that makes the failure impossible to one that asks people to be careful. Send a missing alert to `/slo`, and a slow response to `/runbook`.
+
+## 4. Write the client version separately
+
+It is a different document, not a censored copy. The tool never falls back to internal text, and it stops if a client field is missing:
+
+| Internal field | Client field |
+|---|---|
+| `title` | `external_title` |
+| `summary` | `external_summary` |
+| `root_cause` | `external_root_cause` |
+| `resolution` | `external_resolution` |
+| `affected_services` | `public_services` |
+| `action_items` | `prevention_commitments` |
+
+`customer_impact` appears in both, so write it for the client. To show the error chart, set `external_chart: {"service": "checkout-api", "label": "Checkout"}`.
+
+Say what they experienced, for how long, whether their data is safe, what caused it in plain words, and what you are doing, with dates. Own it without excuses. Promise only what someone has agreed to do. The fields accept Markdown and the figures from `/client-report`, so a small `flow` often explains the cause best.
+
+If the contract, a regulator, or lost data is involved, ask the user whether legal should see it first.
+
+## 5. Build and check
 
 ```bash
-uv tool install "git+https://github.com/jack2000-dev/jstack.git#subdirectory=tools/jstack-report"
+jstack-report generate --incident incident.json --timeline timeline.csv --telemetry telemetry.csv \
+  --audience both --format both --out-dir reports --preview
 ```
 
-Then run (or use `uv run --project tools/jstack-report jstack-report` inside a local clone):
+`--template <file>` applies a custom format from `.jstack/incident-formats/`. If the command is missing, or the build is blocked, follow section 4 of `/client-report`, including the check of every page. Put allowed terms in an `allow` list in `incident.json`.
 
-```bash
-jstack-report generate \
-  --incident .jstack/incidents/INC-001/incident.json \
-  --timeline .jstack/incidents/INC-001/timeline.csv \
-  --telemetry .jstack/incidents/INC-001/telemetry.csv \
-  --audience both \
-  --format both \
-  --out-dir .jstack/incidents/INC-001/reports
-```
+**The user sends the client version, not you.**
 
-With a user-designed custom format:
-
-```bash
-uv run --project tools/jstack-report jstack-report generate \
-  --incident .jstack/incidents/INC-001/incident.json \
-  --template .jstack/incident-formats/my-format.json \
-  --audience external \
-  --format pdf \
-  --out-dir .jstack/incidents/INC-001/reports
-```
-
-What the engine does behind the scenes:
-1. **`polars`** ingests timeline and telemetry files (`.csv`, `.json`, `.parquet`), validates UTC timestamps, and computes exact TTD, TTM, TTR, total impact duration, p50/p95/p99 latency, peak error rate, and per-service breakdowns.
-2. **Google SRE Renderer & Sanitizer** renders the chosen audience (`internal` or `external`) using the built-in Google SRE structure or a user-designed custom format, applying automatic redaction rules for external/client output.
-3. **`pdf_oxide`** compiles the rendered report directly to a fast, executive-styled PDF via Rust bindings (`Pdf.from_html` with Google SRE print CSS — severity badge, KPI summary bar, clean tables, and typography), and verifies the resulting PDF round-trip via `PdfDocument` (**principle-prove-it-works**).
-
-## 3. Google SRE Blameless Postmortem Bar
-
-1. **Blameless by design.** Assume engineers acted with the best information available at the time. Focus on systems, tooling, guardrails, and processes — never individuals.
-2. **Separate Trigger, Root Cause, Detection, and Resolution.** Always answer: *How was it detected? Why wasn't it detected sooner? What mitigated it vs what permanently fixes it?* (**principle-fix-root-causes**, **principle-evidence-over-intuition**).
-3. **Always include "Where We Got Lucky".** Near-misses reveal latent risks before the next outage.
-4. **Type every Action Item (`Prevent`, `Mitigate`, or `Detect`).** Every P0/P1 action item must have an owner, due date, and structural verification check (**principle-encode-lessons-in-structure**).
-5. **Prose is unslopped.** Run `/unslop` and `/technical-writing` before finalizing.
+**Reply:** file paths, how long service was affected, the cause in one sentence, the actions with owners, what is still unknown, and anything allowed through the check.
