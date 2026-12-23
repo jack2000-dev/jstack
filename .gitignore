@@ -11,3 +11,4 @@ node_modules/
 *.pdf
 !examples/*.pdf
 .jstack/
+local/
