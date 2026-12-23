@@ -1,6 +1,6 @@
 ### Vendor playbook: Microsoft Azure
 
-**Lazy-loaded by `/tometo-mode` only when Azure resources are in scope.** Pair with `incident-triage`, `infra-design`, `infra-develop`, `infra-troubleshoot`, or `infra-maintain`.
+**Lazy-loaded by `/tometo-mode` only when Azure resources are in scope.** Pair with `incident-triage`, `infra-architect`, `infra-develop`, `infra-troubleshoot`, or `infra-maintain`.
 
 **Pre-flight (always read-only first):**
 1. Confirm subscription, tenant, and active identity:

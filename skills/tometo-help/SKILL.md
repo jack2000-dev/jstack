@@ -41,6 +41,6 @@ Choosing a tech stack, data pipelines, releases, IaC, and lowering a bill have n
 
 ## Common questions
 
-- **What will it do without asking?** Read, work on local files and staging, and draft. It asks before any production write, new access, extra spend, or message to a client. See Autonomy in [`tometo-mode`](../tometo-mode/SKILL.md).
+- **What will it do without asking?** Read, work on local files and staging, and draft. It asks before any production write, new access, extra spend, or message to a client. See Production rules in [`tometo-mode`](../tometo-mode/SKILL.md).
 - **Where does it remember a client?** `~/.jstack/clients/<client>/memory.md`, one file per client. See [`client-memory.md`](../tometo-mode/references/client-memory.md).
 - **More prompts to copy:** [`recipes.md`](references/recipes.md). **How to write a good one:** [`prompting.md`](references/prompting.md).

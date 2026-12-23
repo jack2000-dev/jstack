@@ -104,7 +104,7 @@
   {
    "prompt": "design a new vpc and multi-az setup for the new client",
    "route": [
-    "infra-design"
+    "infra-architect"
    ]
   },
   {
@@ -158,7 +158,8 @@
   {
    "prompt": "how does our backup script decide what to delete?",
    "route": [
-    "investigation"
+    "investigation",
+    "none"
    ]
   },
   {

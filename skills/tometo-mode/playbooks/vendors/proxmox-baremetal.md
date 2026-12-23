@@ -1,6 +1,6 @@
 ### Vendor playbook: Proxmox & Bare-Metal Linux
 
-**Lazy-loaded by `/tometo-mode` only when Proxmox VE, KVM/LXC, ZFS, or bare-metal Linux servers are in scope.** Pair with `incident-triage`, `infra-design`, `infra-troubleshoot`, or `infra-maintain`.
+**Lazy-loaded by `/tometo-mode` only when Proxmox VE, KVM/LXC, ZFS, or bare-metal Linux servers are in scope.** Pair with `incident-triage`, `infra-architect`, `infra-troubleshoot`, or `infra-maintain`.
 
 **Pre-flight (always read-only first):**
 1. Confirm hostname, cluster quorum, and node status:

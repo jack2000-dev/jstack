@@ -1,25 +1,30 @@
 ---
 name: infra-architect
-description: Infrastructure architecture and IaC design for cloud, hybrid, and on-prem systems. Covers compute, VPC/networking, DNS/TLS, IAM/security boundaries, HA/DR (RPO/RTO), observability, and FinOps cost modeling. Use for /infra-architect or designing new infrastructure.
+description: Design new infrastructure or a redesign for cloud, hybrid, or on-premises systems, covering topology, failure and recovery, security boundaries, observability, and monthly cost, before any IaC is written. Use for /infra-architect.
 disable-model-invocation: true
 ---
 
-# Infrastructure Architect
+# Infrastructure architect
 
-Design resilient, least-privilege, cost-aware infrastructure before writing Terraform/OpenTofu, Kubernetes/Helm, Ansible, or cloud configs.
+Settle the design before writing IaC. If the tools are not chosen, run [`tech-selection`](../tometo-mode/playbooks/tech-selection.md) first. Read the existing IaC so the design fits what is there.
 
-## Core Deliverables
+**Agree first:** load and bursts, what holds state, availability target, how much data may be lost (RPO) and how long recovery may take (RTO), data location rules, and the monthly budget.
 
-Every infrastructure design must produce:
-1. **Workload & SLO Profile** — expected RPS, burst factor, stateful vs stateless components, availability target, RPO (data loss tolerance), RTO (recovery time target), data residency/compliance.
-2. **Topology Diagram (Mermaid)** — ingress, edge/CDN, load balancers, subnets (public/private/isolated), compute, data stores, queues, and external dependencies.
-3. **Failure-Mode & Blast-Radius Matrix** — for every component (AZ outage, primary DB failure, DNS/cert expiry, bad deploy, upstream timeout, secret leak), state detection signal, blast radius, automated/manual recovery, and rollback (**principle-blast-radius-first**, **principle-reversibility-and-rollback**).
-4. **Security & IAM Boundaries** — network segmentation, least-privilege IAM roles, secrets storage/rotation (never plaintext in repo/env), encryption in transit (TLS 1.3) and at rest (KMS). Run `/threat-model` when the design is internet-facing, multi-tenant, or holds client data.
-5. **IaC State & Modularity Plan** — separate Terraform/OpenTofu state files by change velocity and blast radius (`00-foundation/network`, `10-data`, `20-compute`, `30-edge`), pinned provider/module versions, idempotent execution (**principle-make-operations-idempotent**).
-6. **Observability & FinOps** — golden signals (RED/USE), SLO burn-rate alerts (`/slo`), log retention tiers, and a monthly cost estimate per `../tometo-mode/references/cost.md`, with the main drivers and a cheaper option.
+## The design contains
 
-## Review Bar
+1. **Topology** as a Mermaid diagram: entry points, networks, compute, data, queues, and outside dependencies.
+2. **Failure table:** for each part, how it fails, how you notice, what else it takes down, and how you recover. Include a lost zone, a failed primary database, an expired certificate, a bad deploy, and a leaked secret.
+3. **Security:** network segments, least-privilege roles, where secrets live, and encryption. Run `/threat-model` when it faces the internet, serves several tenants, or holds client data.
+4. **IaC layout:** separate state by how often it changes and how much it can break, such as network, data, compute, edge. Pin versions.
+5. **Signals:** the alerts, from `/slo`, and log retention.
+6. **Cost** per month from official prices, per `../tometo-mode/references/cost.md`, with a cheaper option.
 
-- No single point of failure on any path serving an availability SLO >= 99.9%.
-- Every stateful resource has automated backups + documented restore verification.
-- For novel or high-cost architectures, run `/arena` (2–3 competing designs) or `/interrogate` (adversarial failure-mode review) before writing IaC.
+## The bar
+
+- No single point of failure on a path that promises 99.9% or more.
+- Every store has automated backups and a tested restore.
+- An expensive or unusual design goes through `/interrogate`, or `/arena` for competing designs.
+
+Use up to three scouts only when compute and network, data and recovery, and security and cost are large enough to split.
+
+**Reply:** the design in a paragraph, diagram, failure table, security summary, cost with sources and the cheaper option, and build steps for `infra-develop` that can each be verified.

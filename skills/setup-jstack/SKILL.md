@@ -30,7 +30,7 @@ Show the proposed role table and let the user accept as-is or override any role:
 # jstack model configuration. One line per role. Delete a line to fall back to defaults.
 # `inherit-parent` or `auto`: run the role on the parent session's model.
 # budget: large
-infra-design, database-design: inherit-parent
+infra-architect, database-design: inherit-parent
 incident-triage scouts: inherit-parent
 rca-report, judgment and prose: inherit-parent
 feature, refactoring, bug-fix, perf-issue, hillclimb: inherit-parent

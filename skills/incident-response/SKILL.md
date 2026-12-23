@@ -1,64 +1,46 @@
 ---
 name: incident-response
-description: Google SRE (IMAG / Incident Command System) incident response workflow with built-in Google SRE formats and user-designable custom formats. Defines IC, Operations Lead, Comms Lead, and Scribe roles, live UTC incident docs, comms cadences, internal vs external/client templates, and handoff to blameless RCA PDF/Markdown generation. Use for /incident-response or designing a custom incident response format.
+description: Run an incident that needs roles, regular updates, and a timeline, in Google SRE style (IMAG / Incident Command System), or design a custom incident format. Covers severity, internal and client updates, handoffs, and the input for an RCA. Use for /incident-response.
 disable-model-invocation: true
 ---
 
-# Incident Response (Google SRE / IMAG Framework)
+# Incident response
 
-Manage active incidents using **Google SRE's Incident Management at Google (IMAG)** — built on the Incident Command System (ICS) — with disciplined role separation, a single live Incident Doc, UTC timelines, and built-in or **user-designed custom formats**.
+`/incident-triage` finds and fixes. This skill keeps command, communication, and the record straight. Mitigate before you explain.
 
-## 1. Google SRE Incident Command Roles (IMAG / ICS)
+## Severity
 
-Keep responsibilities cleanly separated so no single actor drops mitigation or communications:
-
-| Role | Ownership | Agent Mapping in `/tometo-mode` |
+| Severity | Means | Update every |
 |---|---|---|
-| **Incident Commander (IC)** | Owns overall state, severity, mitigation decisions, delegation, and handoffs. Does *not* get sucked into deep log tailing. | Main `/tometo-mode` thread |
-| **Operations Lead (OL)** | Executes read-only diagnostics and (once approved) mitigation actions; reports concise findings to IC. | 0–4 read-only triage scouts, per `/incident-triage` |
-| **Communications Lead (CL)** | Drafts internal stakeholder updates and sanitized external/client status updates on cadence. | Dedicated comms sub-agent (SEV1/SEV2) |
-| **Planning / Scribe** | Maintains the live UTC Incident Doc (`incident.json`, `timeline.csv`), tracks open hypotheses, and prepares clean shift handoffs & RCA input. | Dedicated scribe sub-agent or IC |
+| SEV1 | Full outage, data loss, or a security breach | 15 min |
+| SEV2 | Major feature broken, or many users affected | 30 min |
+| SEV3 | Partial problem with a workaround | 2 h |
+| SEV4 | No real user impact | next working day |
 
-> **Small incidents (SEV3/SEV4):** The IC holds all roles. **Large incidents (SEV1/SEV2):** Split OL scouts, CL, and Scribe immediately so context stays clean.
+## Roles
 
-## 2. Format Discovery & Custom Format Design
+You are the Incident Commander: you own severity, decisions, and handoffs. For SEV3 and SEV4, hold every role yourself. For SEV1 and SEV2, add at most two workers beside any triage scouts:
 
-Check `.jstack/incident-formats/` in the repository (or `~/.agents/jstack/incident-formats/` globally) for custom formats before starting:
+- **Scribe:** keeps the timeline and the record in UTC.
+- **Communications:** drafts internal and client updates on time.
 
-- Built-in Google SRE templates live in this skill's `templates/` directory:
-  - `templates/default-internal.md` — Google SRE internal live incident state & update template
-  - `templates/default-external.md` — Google Cloud-style external/client incident update template
-  - `templates/custom-format.schema.json` — JSON schema for user-designed custom formats
+## The record
 
-### Designing a Custom Incident Response Format
+Everything lives in `.jstack/incidents/<id>/`:
 
-When the user asks to design or customize an incident response format, capture:
-1. **Format name & audience** (`internal`, `external`, or `both`)
-2. **Severity levels & comms cadence** (e.g., `SEV1–SEV4`, `P0–P3`, update intervals)
-3. **Required metadata & Google SRE fields** (`incident_id`, `commander`, `ops_lead`, `comms_lead`, `error_budget_burn`, `affected_tenants`, `ticket_url`)
-4. **Ordered sections** (e.g., `executive_summary`, `metadata`, `metrics_summary`, `customer_impact`, `detection`, `root_cause`, `contributing_factors`, `resolution`, `telemetry_breakdown`, `timeline`, `what_went_well`, `what_went_wrong`, `where_we_got_lucky`, `action_items`, `prevention_commitments`)
-5. **Extra patterns to block** in client output (`redaction.custom_patterns`). Secrets, addresses, host names, and ticket IDs are always blocked
-6. **PDF options** (`page_size`, `accent_color`, `logo`)
+- `incident.json`: severity, people, UTC milestones (`started_at`, `detected_at`, `mitigated_at`, `resolved_at`), impact, cause, actions, and the separate `external_*` client fields. Start from `../rca-report/templates/incident.json`.
+- `timeline.csv`: `timestamp,actor,category,summary,evidence,audience`. Only add rows, never rewrite them. A row is internal unless `audience` says `both` or `external`.
+- `telemetry.csv`: `timestamp,service,requests,errors,latency_ms`.
+- `updates/`: drafts. A client update waits for the user's approval, and contains no host names, credentials, stack traces, or guesses.
 
-Save the custom format as `.jstack/incident-formats/<name>.json` so both `/incident-response` and `tools/jstack-report` pick it up automatically.
+Templates: `templates/default-internal.md`, `templates/default-external.md`, and `templates/on-call-handoff.md` for a shift change or a new commander.
 
-## 3. Live Incident Workspace (Single Source of Truth)
+## Close
 
-Maintain `.jstack/incidents/<incident-id>/` as the Google SRE Incident Doc workspace:
-- `incident.json` — IC/OL/CL metadata, severity, SLO/error budget burn, UTC milestones (`started_at`, `detected_at`, `mitigated_at`, `resolved_at`), detection, resolution, trigger, root cause, lessons (`what_went_well`, `what_went_wrong`, `where_we_got_lucky`), typed action items (`Prevent` / `Mitigate` / `Detect`), and the separate `external_*` client fields. Start from `../rca-report/templates/incident.json`
-- `timeline.csv` or `timeline.json` — append-only UTC event log (`timestamp`, `actor`, `category`, `summary`, `evidence`, `audience`). A row is internal unless `audience` says `both` or `external`
-- `telemetry.csv` or `telemetry.parquet` — exported metrics (`timestamp`, `service`, `requests`, `errors`, `latency_ms`)
-- `updates/` — timestamped internal and external comms drafts
-- `reports/` — generated Internal/External Postmortem & RCA artifacts (Markdown + styled PDF)
+Resolved means the alerts and the number users felt stayed healthy through an agreed watch period. Record the times, then pass the folder to `/rca-report`.
 
-## 4. Command & Communications Rules
+## Custom format
 
-1. **Mitigate first, root-cause second.** Restore SLOs before deep-diving internals.
-2. **UTC everywhere.** Every timestamp uses ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SSZ`).
-3. **Explicit handoff protocol.** When handing off IC/OL, summarize: current status, confirmed facts, active hypotheses, mitigation in flight, and next update time. Use `templates/on-call-handoff.md` for a shift change or a mid-incident handoff.
-4. **Human gate on external comms.** Always draft external/client updates into `updates/` and wait for explicit human approval before publishing.
-5. **Clean prose.** Apply `/unslop` and `/technical-writing` to every update.
+Use a format from `.jstack/incident-formats/` in the workspace, or `~/.agents/jstack/incident-formats/`, if there is one. To design one, ask for: name and audience, severity levels and update times, required fields, ordered sections, extra patterns to block for clients (`redaction.custom_patterns`), and page size, color, and logo. Save it as `.jstack/incident-formats/<name>.json`, following `templates/custom-format.schema.json`. `jstack-report` reads the same file.
 
-## 5. Handoff to Blameless Postmortem / RCA
-
-Once `mitigated_at` and `resolved_at` are confirmed green after soak, pass `.jstack/incidents/<incident-id>/` to `/rca-report`.
+**Reply:** incident ID, severity and status, what changed since the last update, drafts marked internal or client, and the time of the next update.

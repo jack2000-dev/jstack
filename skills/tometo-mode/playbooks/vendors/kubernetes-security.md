@@ -1,6 +1,6 @@
 ### Vendor playbook: Kubernetes security
 
-**Lazy-loaded by `/tometo-mode` only when cluster access, isolation, or workload hardening is in scope.** Load `vendors/kubernetes` first for context checks. Pair with `infra-design`, `infra-develop`, `infra-maintain`, or `/threat-model`.
+**Lazy-loaded by `/tometo-mode` only when cluster access, isolation, or workload hardening is in scope.** Load `vendors/kubernetes` first for context checks. Pair with `infra-architect`, `infra-develop`, `infra-maintain`, or `/threat-model`.
 
 **Audit (read-only):**
 - **Who can do what:** `kubectl auth can-i --list --as=system:serviceaccount:<ns>:<sa> -n <ns>`, then every binding to `cluster-admin`:

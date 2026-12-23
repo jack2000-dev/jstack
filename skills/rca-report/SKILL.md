@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Explain what happened, why it was possible, and what now stops it. Start once service is stable.
 
-**Sub-agents:** 0 when the incident folder is complete. Otherwise 1 to rebuild the timeline from logs and changes. For SEV1 or a client report, add 1 reviewer who did not write it, to check each number and time against its source.
+For SEV1 or a client report, have one agent who did not write it check each number and time against its source.
 
 ## 1. Collect the facts
 
@@ -20,18 +20,13 @@ Work in `.jstack/incidents/<id>/`. Fill the gaps from logs, metrics, deploy hist
 
 Let the tool compute durations. **Service affected** runs from the start until recovery. **Start to close** also includes the time you spent watching it.
 
-## 2. Find the real cause
+## 2. Cause and actions
 
-- **Trigger:** what set it off. **Root cause:** what made that enough to break the service. **Contributing factors:** what made it worse or slower to fix.
-- Keep asking why until the answer is something you can change in a system. "Human error" is never the end. Ask what let one mistake through (**principle-fix-root-causes**).
-- Tie each step to evidence. Where the evidence ends, write "we do not know" and what would tell you.
-- Say why it was not caught before users noticed, and where you got lucky.
+- Separate the **trigger** from the **root cause** that made it enough to break the service. "Human error" is never the end. Ask what let one mistake through.
+- Where the evidence ends, write "we do not know". Say why it was not caught before users noticed.
+- Each action has a type (`Prevent`, `Mitigate`, or `Detect`), an owner, a date, and a check that proves it works. A few that will be done beat a long list.
 
-## 3. Choose actions
-
-A few that will be done beat a long list. Each has a type (`Prevent`, `Mitigate`, or `Detect`), an owner, a date, and a check that proves it works. Prefer one that makes the failure impossible to one that asks people to be careful. Send a missing alert to `/slo`, and a slow response to `/runbook`.
-
-## 4. Write the client version separately
+## 3. Write the client version separately
 
 It is a different document, not a censored copy. The tool never falls back to internal text, and it stops if a client field is missing:
 
@@ -50,7 +45,7 @@ Say what they experienced, for how long, whether their data is safe, what caused
 
 If the contract, a regulator, or lost data is involved, ask the user whether legal should see it first.
 
-## 5. Build and check
+## 4. Build and check
 
 ```bash
 jstack-report generate --incident incident.json --timeline timeline.csv --telemetry telemetry.csv \

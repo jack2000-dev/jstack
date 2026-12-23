@@ -1,30 +1,33 @@
 ---
 name: infra-maintain
-description: Day-2 infrastructure maintenance workflows for upgrades, OS/DB patching, certificate and secret rotation, capacity planning, backup/restore drills, drift reconciliation, and safe deprecation using canary waves. Use for /infra-maintain.
+description: Planned maintenance, such as upgrades, OS and database patching, certificate and secret rotation, capacity changes, backup and restore drills, and drift clean-up, using a canary and then waves. Use for /infra-maintain.
 disable-model-invocation: true
 ---
 
-# Infrastructure Maintain
+# Infrastructure maintain
 
-Execute Day-2 operations with zero surprise downtime: pre-flight health checks, verified backups, canary wave 1, bounded fleet rollout, and zero leftover drift.
+## Before you start
 
-## 1. Pre-Flight Gate (Mandatory)
+All four, or do not start:
 
-Do not start maintenance until all four pass:
-1. **Baseline health is green:** No active SEV1/SEV2 incidents or elevated error/latency alerts on the target system.
-2. **Fresh backup/snapshot verified:** Confirm snapshot timestamp, PITR availability, or config backup — and confirm restore procedure works (**principle-reversibility-and-rollback**).
-3. **Version & compatibility checked:** Verify skew limits (Kubernetes control plane vs kubelet, Postgres/MySQL minor vs major upgrade notes, Terraform provider breaking changes, Helm chart deprecations).
-4. **Rollback & abort thresholds defined:** Name exact rollback commands and numeric abort criteria (e.g., error rate > 0.5%, p99 > 2x baseline, replication lag > 10s, pod CrashLoop).
+1. **Healthy now.** No open incident or raised error rate on the target.
+2. **A way back.** A fresh backup or snapshot that has been restored at least once. Some upgrades cannot be undone, so say which step is the last safe one.
+3. **Compatible.** Check supported version steps, breaking changes, and removed features in the vendor's official notes for both versions.
+4. **Limits agreed.** The exact undo commands, and the numbers that stop the work, such as error rate, p99, or replication lag.
 
-## 2. Canary-First Rollout Cadence
+## Roll out
 
-1. **Staging / non-prod:** Apply, run smoke + real workload checks, confirm zero unexpected drift (`terraform plan` / `kubectl diff`).
-2. **Canary Wave 1:** Single node, single AZ, or lowest-risk cluster. Pause for explicit human approval before production execution. Observe for full bake window.
-3. **Bounded Fleet Waves:** Fan out via `/swarm` in capped waves (e.g., 10% -> 25% -> 50% -> 100%), verifying health gates between every wave (**principle-blast-radius-first**).
-4. **Post-Maintenance Hygiene:** Rotate out old credentials/certs, remove deprecated resources (**principle-subtract-before-you-add**), verify zero IaC drift, and record maintenance evidence.
+1. **Staging,** with a real workload check and no unexpected drift (`terraform plan`, `kubectl diff`).
+2. **One canary** in production: a single node, zone, or the lowest-risk cluster. This needs approval. Watch it for the full agreed time.
+3. **Waves,** for example 10%, 25%, 50%, then the rest. Check health between waves, and stop at the first limit crossed. For a fleet, use `/swarm`.
+4. **Clean up** old credentials, snapshots, and versions. Confirm no drift, and save the evidence.
 
-## 3. Covered Maintenance Domains
+An independent agent checks the plan and the canary when the system is production.
 
-- **Certificate & Secret Rotation:** Dual-key / overlapping validity windows (add new -> deploy readers -> switch writers -> revoke old). Follow [`references/secrets.md`](references/secrets.md) for storage, delivery, rotation, and leaked secrets.
-- **Backup & DR Drills:** Periodically restore into an isolated environment and verify row counts/checksums/app boot — a backup never restored is untested.
-- **Capacity & Cost Hygiene:** Right-size over-provisioned nodes/RDS instances, prune orphaned volumes/snapshots/load balancers, tune autoscaling bounds.
+## By type
+
+- **Certificates and secrets:** add the new one, move readers, move writers, then revoke the old one. See [`references/secrets.md`](references/secrets.md), also for a leaked secret.
+- **Backups:** restore into an isolated place, and check row counts, checksums, and that the application starts. A backup that was never restored is untested.
+- **Capacity:** resize from p95 use. Remove volumes, snapshots, and load balancers that nothing uses, after proving it.
+
+**Reply:** target and versions, the four checks, canary result, wave status, the way back, and proof of health afterwards.

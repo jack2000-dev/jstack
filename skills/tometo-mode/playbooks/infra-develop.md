@@ -7,7 +7,7 @@
   1. **IaC Implementer** (isolated worktree) — writes minimal, modular, idempotent IaC definitions and tests.
   2. **Plan & Policy Verifier** — runs validation, linting, security scans, and `plan`/`diff` inspection, flagging any unexpected `destroy`, `replace`, or IAM/network widening.
 - **Where:** Isolated git worktree; dry-runs against local/staging backends only. Never `apply` to production without explicit human approval.
-- **When:** After `infra-design` or for scoped infrastructure changes.
+- **When:** After `infra-architect` or for scoped infrastructure changes.
 
 **Steps:**
 1. **Confirm target environment and state backend.** Verify workspace/cluster/account context before touching anything (**principle-blast-radius-first**).

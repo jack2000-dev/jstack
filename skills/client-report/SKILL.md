@@ -28,12 +28,9 @@ Aim for one to three pages. Pick the outline, and drop any section with nothing 
 | Assessment or proposal | The problem · Options compared · Our recommendation · Cost and timeline |
 | Monthly report | This month in numbers · What we did · What we are watching · Next month |
 
-- Start each section with its conclusion.
-- Use the client's words. "Orders failed for 23 minutes", not "elevated 5xx". Explain a technical term the first time, or leave it out.
-- Keep paragraphs under four lines. Turn a sequence into `steps`, and a comparison into a table.
-- Use one visual per main point, only where it is quicker than a sentence. Usually `flow` for how something works or failed, `chart` for change over time or size, `kpis` for status.
-- State bad news plainly, with the fix beside it. Never blame a person.
-- Every recommendation says why, by when, and what it costs.
+- Start each section with its conclusion, in the client's words: "orders failed for 23 minutes", not "elevated 5xx".
+- One visual per main point, only where it is quicker than a sentence. Use `steps` for a sequence, a table for a comparison, `flow` for how something works or failed.
+- State bad news plainly, with the fix beside it. Never blame a person. Every recommendation says why, by when, and what it costs.
 
 ## 3. Format
 
@@ -101,7 +98,6 @@ If the command is missing, run it without installing: `uvx --from "git+https://g
 2. **Look at every preview page.** Check that labels are readable, nothing is cut off, and page one works alone.
 3. **Check every number** in the PDF against its source.
 4. **Read it for people's names** and anything a pattern cannot catch, including text inside images.
-5. Run `/unslop` on the wording if it is longer than a page.
 
 Then stop. **The user sends it, not you.** Offer a two-line message to go with it.
 

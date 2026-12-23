@@ -1,6 +1,6 @@
 ### Vendor playbook: Terraform & OpenTofu
 
-**Lazy-loaded by `/tometo-mode` only when Terraform or OpenTofu IaC is in scope.** Pair with `infra-design`, `infra-develop`, or `infra-maintain`.
+**Lazy-loaded by `/tometo-mode` only when Terraform or OpenTofu IaC is in scope.** Pair with `infra-architect`, `infra-develop`, or `infra-maintain`.
 
 **Pre-flight (always read-only first):**
 1. Confirm workspace, backend state, and target cloud account:

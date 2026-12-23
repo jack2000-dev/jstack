@@ -2,7 +2,7 @@
 
 Skills that let an AI agent do infrastructure, database, and data work the way a careful senior engineer would. It works with any [Agent Skills](https://agentskills.io) harness, including Claude Code, omp, Codex, Antigravity, and OpenCode.
 
-You describe the problem. [`/tometo-mode`](./skills/tometo-mode/SKILL.md) starts by itself, picks the playbook, decides how many sub-agents are worth it, and stops for your approval before anything touches production.
+You describe the problem. [`/tometo-mode`](./skills/tometo-mode/SKILL.md) starts by itself, opens a playbook when it needs one, and stops for your approval before anything touches production.
 
 ```text
 orders database is timing out since 14:00 UTC, client is Northwind. find out why.
@@ -10,7 +10,7 @@ orders database is timing out since 14:00 UTC, client is Northwind. find out why
 
 ## How it works
 
-![jstack architecture. Your request goes to /tometo-mode, which loads the client's memory, picks one playbook, and uses 0 to 4 sub-agents. Reading and staging changes go ahead. Production changes wait for your approval. Reports pass a leak check, and you send them.](./docs/architecture.drawio.svg)
+![jstack architecture. Your request goes to /tometo-mode, which loads the client's memory, opens at most the one playbook it needs, and uses 0 to 4 sub-agents. Reading and staging changes go ahead. Production changes wait for your approval. Reports pass a leak check, and you send them.](./docs/architecture.drawio.svg)
 
 To change the diagram, open [`docs/architecture.drawio.svg`](./docs/architecture.drawio.svg) in [draw.io](https://www.drawio.com/). The image contains its own source.
 
@@ -23,7 +23,7 @@ To change the diagram, open [`docs/architecture.drawio.svg`](./docs/architecture
 | A report for a client | [`/client-report`](./skills/client-report/SKILL.md) and [`/rca-report`](./skills/rca-report/SKILL.md): short PDFs with charts and diagrams, checked for leaked details |
 | A tech stack | [`tech-selection`](./skills/tometo-mode/playbooks/tech-selection.md): compared from today's official documentation and prices |
 | A data pipeline built, backfilled, or repaired | [`data-pipeline`](./skills/tometo-mode/playbooks/data-pipeline.md) |
-| Infrastructure designed, built, released, maintained | [`infra-design`](./skills/tometo-mode/playbooks/infra-design.md), [`infra-develop`](./skills/tometo-mode/playbooks/infra-develop.md), [`progressive-delivery`](./skills/tometo-mode/playbooks/progressive-delivery.md), [`/infra-maintain`](./skills/infra-maintain/SKILL.md) |
+| Infrastructure designed, built, released, maintained | [`/infra-architect`](./skills/infra-architect/SKILL.md), [`infra-develop`](./skills/tometo-mode/playbooks/infra-develop.md), [`progressive-delivery`](./skills/tometo-mode/playbooks/progressive-delivery.md), [`/infra-maintain`](./skills/infra-maintain/SKILL.md) |
 | A lower bill, or the price of a change | [`cost.md`](./skills/tometo-mode/references/cost.md) |
 | Reliability targets, runbooks, security review | [`/slo`](./skills/slo/SKILL.md), [`/runbook`](./skills/runbook/SKILL.md), [`/threat-model`](./skills/threat-model/SKILL.md) |
 

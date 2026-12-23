@@ -31,4 +31,4 @@
 - **Risks,** and the first step to try it cheaply.
 - **Sources** with links and the date you read them. Mark anything you could not confirm `not verified`.
 
-If the user agrees, save the decision and its reason in the client's memory, and continue with `infra-design` or `data-pipeline`.
+If the user agrees, save the decision and its reason in the client's memory, and continue with `infra-architect` or `data-pipeline`.
