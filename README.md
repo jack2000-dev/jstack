@@ -26,6 +26,7 @@ To change the diagram, open [`docs/architecture.drawio.svg`](./docs/architecture
 | Infrastructure designed, built, released, maintained | [`/infra-architect`](./skills/infra-architect/SKILL.md), [`infra-develop`](./skills/tometo-mode/playbooks/infra-develop.md), [`progressive-delivery`](./skills/tometo-mode/playbooks/progressive-delivery.md), [`/infra-maintain`](./skills/infra-maintain/SKILL.md) |
 | A lower bill, or the price of a change | [`cost.md`](./skills/tometo-mode/references/cost.md) |
 | Reliability targets, runbooks, security review | [`/slo`](./skills/slo/SKILL.md), [`/runbook`](./skills/runbook/SKILL.md), [`/threat-model`](./skills/threat-model/SKILL.md) |
+| A two-A4 visual spec sheet before building | [`/2a4`](./skills/2a4/SKILL.md): vertical plan, stack, skills, fan-out sub-agent plan, and Q&A + horizontal interactive C4 visuals and output preview |
 
 It also carries engineering playbooks for bugs, features, refactoring, and pull requests. `/tometo-help` answers questions about all of it.
 

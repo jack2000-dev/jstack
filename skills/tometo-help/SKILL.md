@@ -33,6 +33,7 @@ Describe the problem in plain words. [`/tometo-mode`](../tometo-mode/SKILL.md) s
 | Find how a system could be attacked | [`/threat-model`](../threat-model/SKILL.md) |
 | See what a change could break | [`/blast-radius`](../blast-radius/SKILL.md) |
 | Get competing designs, or a harsh review | [`/arena`](../arena/SKILL.md), [`/interrogate`](../interrogate/SKILL.md) |
+| Review a two-A4 visual spec sheet and fan-out plan before building | [`/2a4`](../2a4/SKILL.md) |
 | Learn a topic, with a structured explanation | [`/super-explainer`](../super-explainer/SKILL.md) |
 | Clean up writing | [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md) |
 | Choose models per role | [`/setup-jstack`](../setup-jstack/SKILL.md) |

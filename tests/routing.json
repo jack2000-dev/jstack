@@ -156,6 +156,12 @@
    ]
   },
   {
+   "prompt": "give me a 2a4 spec sheet with the architecture visuals and agent plan before we build this",
+   "route": [
+    "2a4"
+   ]
+  },
+  {
    "prompt": "how does our backup script decide what to delete?",
    "route": [
     "investigation",

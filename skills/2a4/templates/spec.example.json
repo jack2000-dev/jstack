@@ -1,0 +1,212 @@
+{
+  "title": "Invoice Triage Bot",
+  "subtitle": "2A4 Spec Sheet — Review, answer, and approve to build",
+  "date": "2026-12-31",
+  "status": "Draft for review",
+  "page0": {
+    "goal": "Parse incoming PDF/email invoices, flag anomalies against POs, and post a daily approval digest to Slack.",
+    "target": "Finance ops team (4 people); output is a Slack Block Kit digest + CSV export + audit log.",
+    "constraints": "Under $50/mo infra, no external LLM training on invoice data, ship MVP in 1 week, Postgres already available.",
+    "domain": "Operations engineer comfortable with Python, SQL, and Docker; wants low-maintenance code."
+  },
+  "page1": {
+    "needs_from_you": [
+      {
+        "item": "Slack Bot Token (chat:write, files:write) for #finance-approvals",
+        "why": "Post daily digest and attach anomaly CSV",
+        "required": true
+      },
+      {
+        "item": "Read-only Postgres connection string (staging first)",
+        "why": "Match invoice totals against existing purchase_orders table",
+        "required": true
+      },
+      {
+        "item": "5 anonymized sample invoice PDFs",
+        "why": "Build deterministic parser fixtures and regression tests",
+        "required": false
+      }
+    ],
+    "plan_summary": "A scheduled Python worker ingests invoices from an inbox folder/S3 bucket, extracts structured line items locally, validates them against Postgres POs, and posts one consolidated Slack digest with approve/flag actions.",
+    "tech_stack": [
+      {
+        "name": "Python 3.12 + uv",
+        "why": "Fast local scripts, deterministic lockfile, matches operator's domain."
+      },
+      {
+        "name": "pypdf + pdfplumber",
+        "why": "Local PDF table extraction with zero per-page API cost or data egress."
+      },
+      {
+        "name": "PostgreSQL (existing)",
+        "why": "Already holds POs; reuse it for invoice audit log without adding a new DB."
+      },
+      {
+        "name": "Slack Web API (Block Kit)",
+        "why": "Delivers scannable daily digest where finance already works."
+      }
+    ],
+    "skills": [
+      {
+        "name": "/database-design",
+        "why": "Design idempotent invoice_runs and invoice_flags tables."
+      },
+      {
+        "name": "/swarm",
+        "why": "Run parser, matcher, and Slack notifier workers in parallel."
+      },
+      {
+        "name": "/tdd",
+        "why": "Lock in anomaly rules with fixture-driven unit tests first."
+      }
+    ],
+    "agents": {
+      "mode": "Orchestrator + 3 parallel workers (/swarm)",
+      "count": 3,
+      "why": "Splits PDF parsing, PO matching, and Slack formatting into disjoint modules so each worker stays focused with a clean context window.",
+      "workers": [
+        {
+          "name": "Worker 1: PDF Parser",
+          "slice": "src/parser/ + tests/test_parser.py",
+          "task": "Extract vendor, date, PO ref, and line items into typed Invoice model."
+        },
+        {
+          "name": "Worker 2: PO Matcher",
+          "slice": "src/matcher/ + migrations/",
+          "task": "Idempotent DB schema + tolerance checks (amount, duplicate, missing PO)."
+        },
+        {
+          "name": "Worker 3: Slack Digest",
+          "slice": "src/notify/ + tests/test_notify.py",
+          "task": "Render Block Kit summary + CSV export with dry-run CLI mode."
+        }
+      ]
+    },
+    "folder_structure": [
+      "invoice-bot/",
+      "├── pyproject.toml",
+      "├── migrations/001_invoices.sql",
+      "├── src/",
+      "│   ├── models.py          # Shared typed Invoice & Flag contract (blocking step)",
+      "│   ├── cli.py             # Entrypoint: ingest -> match -> digest",
+      "│   ├── parser/pdf.py      # Worker 1",
+      "│   ├── matcher/rules.py   # Worker 2",
+      "│   └── notify/slack.py    # Worker 3",
+      "└── tests/fixtures/        # Sample PDFs & expected JSON"
+    ],
+    "questions": [
+      {
+        "id": "q1",
+        "question": "What variance threshold should flag a price mismatch against a PO?",
+        "options": [
+          "±1% or $10 (Recommended)",
+          "Exact match ($0.00)",
+          "±5% or $50"
+        ],
+        "recommended": "±1% or $10 (Recommended)",
+        "why": "Avoids noisy rounding alerts while catching real overbilling."
+      },
+      {
+        "id": "q2",
+        "question": "Where do incoming invoice PDFs land today?",
+        "options": [
+          "S3 bucket / shared folder (Recommended)",
+          "Dedicated Gmail/IMAP inbox",
+          "Manual CLI upload for MVP"
+        ],
+        "recommended": "S3 bucket / shared folder (Recommended)",
+        "why": "Determines whether we add an IMAP poller or a simple S3/folder watcher."
+      },
+      {
+        "id": "q3",
+        "question": "Should the daily digest run automatically on a cron or manually first?",
+        "options": [
+          "Manual dry-run first, then daily 08:00 UTC cron (Recommended)",
+          "Immediate daily cron in Docker",
+          "On-demand CLI only"
+        ],
+        "recommended": "Manual dry-run first, then daily 08:00 UTC cron (Recommended)",
+        "why": "Lets finance verify 3 days of flags before turning on scheduled posts."
+      }
+    ]
+  },
+  "page2": {
+    "c4_title": "C4 Container & Data Flow (drag nodes to rearrange)",
+    "c4_nodes": [
+      {
+        "id": "ops",
+        "label": "Finance Ops",
+        "kind": "person",
+        "tech": "4 reviewers",
+        "desc": "Reviews daily Slack digest and resolves flagged invoices.",
+        "x": 40,
+        "y": 95
+      },
+      {
+        "id": "inbox",
+        "label": "Invoice Inbox",
+        "kind": "external",
+        "tech": "S3 / Folder",
+        "desc": "Incoming vendor PDFs dropped by email rule or AP portal.",
+        "x": 40,
+        "y": 240
+      },
+      {
+        "id": "parser",
+        "label": "PDF Parser",
+        "kind": "container",
+        "tech": "Python + pdfplumber",
+        "desc": "Extracts vendor, PO number, totals, and line items locally.",
+        "x": 260,
+        "y": 240
+      },
+      {
+        "id": "matcher",
+        "label": "PO Matcher",
+        "kind": "container",
+        "tech": "Python Rules Engine",
+        "desc": "Checks duplicates, missing POs, and amount variance.",
+        "x": 480,
+        "y": 240
+      },
+      {
+        "id": "db",
+        "label": "Finance Postgres",
+        "kind": "database",
+        "tech": "PostgreSQL 16",
+        "desc": "Reads purchase_orders; writes invoice_runs and invoice_flags.",
+        "x": 480,
+        "y": 95
+      },
+      {
+        "id": "slack",
+        "label": "Slack Digest",
+        "kind": "external",
+        "tech": "Slack Block Kit",
+        "desc": "Posts daily summary + CSV to #finance-approvals.",
+        "x": 260,
+        "y": 95
+      }
+    ],
+    "c4_edges": [
+      { "from": "inbox", "to": "parser", "label": "PDFs" },
+      { "from": "parser", "to": "matcher", "label": "Invoice JSON" },
+      { "from": "matcher", "to": "db", "label": "Query POs / Log" },
+      { "from": "matcher", "to": "slack", "label": "Daily digest" },
+      { "from": "slack", "to": "ops", "label": "Approve / Flag" }
+    ],
+    "output_preview": {
+      "kind": "slack",
+      "title": "What the output looks like (#finance-approvals)",
+      "lines": [
+        "[08:00 UTC] Invoice Triage Digest — 14 processed | 12 clean | 2 flagged",
+        "--------------------------------------------------------------------",
+        "FLAGGED  INV-4821  Acme Cloud     $1,420.00  (PO-991 is $1,200.00, +18.3%)",
+        "FLAGGED  INV-4824  Northwind Co   $  310.00  (Duplicate of INV-4802)",
+        "CLEAN    12 invoices totaling $18,640.00 matched within ±1%",
+        "--------------------------------------------------------------------",
+        "Attachment: 2026-12-31-invoice-flags.csv   |   [Re-run dry check]"
+      ]
+    }
+  }
+}

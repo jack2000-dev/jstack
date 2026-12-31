@@ -34,6 +34,7 @@ If you can already do the task well from the evidence in front of you, do it. Op
 | Releasing a built change, or upgrades, rotation, and restores | `playbooks/progressive-delivery.md`, `../infra-maintain/SKILL.md` |
 | Lowering or explaining a bill | `references/cost.md` |
 | Alerts and SLOs, a runbook, or a security review | `../slo/SKILL.md`, `../runbook/SKILL.md`, `../threat-model/SKILL.md` |
+| Two-A4 interactive spec sheet and fan-out build plan before coding | `../2a4/SKILL.md` |
 
 Also in `playbooks/`: `investigation`, `bug-fix`, `perf-issue`, `feature`, `refactoring`, `multi-phase-plan`, `hillclimb`, `runtime-forensics`, `trace-forensics`, `prototype`, `authoring-a-skill`, `eval`, `opening-a-pr`, `babysit`, `shipping`, `autonomous-run`, `autopilot-full`, `autopilot-stack`, `session-pickup`, `pause-safely`, `worktree-cleanup`, and per vendor `vendors/aws`, `vendors/gcp`, `vendors/azure`, `vendors/kubernetes`, `vendors/kubernetes-security`, `vendors/terraform`, `vendors/proxmox-baremetal`. Bold principle names are files in `principles/`.
 

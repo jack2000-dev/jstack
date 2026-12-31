@@ -69,7 +69,7 @@ def check_references(errors: list[str], skills: set[str]) -> int:
         for ref in set(re.findall(r"(?:^|[\s`(])((?:\.\./[a-z-]+/)?scripts/[\w/.-]*\w)", re.sub(r"(?m)^.*\t.*$", "", text))):
             if not any((base / ref).exists() for base in (doc.parent, ROOT)):
                 errors.append(f"{name}: no script {ref}")
-        for ref in set(re.findall(r"`/([a-z][a-z-]+)`", text)) - skills - NOT_SKILLS:
+        for ref in set(re.findall(r"`/([a-z0-9][a-z0-9-]+)`", text)) - skills - NOT_SKILLS:
             errors.append(f"{name}: no skill /{ref}")
         for ref in set(MODEL_ID.findall(text)):
             errors.append(f"{name}: names the model {ref}; say `your fast tier` or `the parent model`")
@@ -79,7 +79,7 @@ def check_references(errors: list[str], skills: set[str]) -> int:
 def routes() -> set[str]:
     """Every destination named in the Routes section of tometo-mode."""
     section = (MODE / "SKILL.md").read_text(encoding="utf-8").split("## Routes", 1)[1].split("\n## ", 1)[0]
-    return set(re.findall(r"`(?:\.\./|playbooks/|references/|/)?([a-z][a-z/-]*?[a-z])(?:/SKILL)?(?:\.md)?`", section)) - {"playbooks"}
+    return set(re.findall(r"`(?:\.\./|playbooks/|references/|/)?([a-z0-9][a-z0-9/-]*?[a-z0-9])(?:/SKILL)?(?:\.md)?`", section)) - {"playbooks"}
 
 
 def check_routes(errors: list[str], skills: set[str]) -> None:
