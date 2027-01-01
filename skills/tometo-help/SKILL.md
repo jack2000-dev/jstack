@@ -35,6 +35,7 @@ Describe the problem in plain words. [`/tometo-mode`](../tometo-mode/SKILL.md) s
 | Get competing designs, or a harsh review | [`/arena`](../arena/SKILL.md), [`/interrogate`](../interrogate/SKILL.md) |
 | Learn a topic, with a structured explanation | [`/super-explainer`](../super-explainer/SKILL.md) |
 | Clean up writing | [`/unslop`](../unslop/SKILL.md), [`/technical-writing`](../technical-writing/SKILL.md) |
+| Generate README charts and SVG visuals | [`/readme-visuals`](../readme-visuals/SKILL.md) |
 | Choose models per role | [`/setup-jstack`](../setup-jstack/SKILL.md) |
 
 Choosing a tech stack, data pipelines, releases, IaC, and lowering a bill have no command of their own. Ask for them in plain words, or after `/tometo-mode`.
